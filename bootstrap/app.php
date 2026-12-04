@@ -21,6 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'api.token' => AuthenticateApiToken::class,
         ]);
+
+        // Проверка токена должна выполняться раньше лимита запросов,
+        // иначе лимитер не знает id токена и все токены делят один общий лимит
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Routing\Middleware\ThrottleRequests::class,
+            prepend: AuthenticateApiToken::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Для /api/* все ошибки (401, 404, 422, 429) отдаются в JSON
